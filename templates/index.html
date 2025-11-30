@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recognition Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>AI VISION HUB</h1>
+            <p>Nhận diện Chữ số viết tay & Hình học 2D</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('digit')">🔢 MNIST Digits</button>
+            <button class="tab-btn" onclick="switchTab('shape')">🔷 Geometric Shapes</button>
+        </div>
+
+        <div class="main-panel">
+            <div class="input-section">
+                <div class="controls">
+                    <button onclick="clearCanvas()" class="btn btn-secondary">Xóa bảng vẽ</button>
+                    <label for="uploadInput" class="btn btn-secondary">Upload Ảnh</label>
+                    <input type="file" id="uploadInput" hidden accept="image/*">
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="drawingCanvas" width="400" height="400"></canvas>
+                    <div class="instruction">Vẽ hoặc tải ảnh vào đây</div>
+                </div>
+
+                <button onclick="predict()" class="btn btn-primary" id="predictBtn">NHẬN DIỆN NGAY</button>
+            </div>
+
+            <div class="result-section">
+                <div class="result-box">
+                    <h3>KẾT QUẢ</h3>
+                    <div id="finalResult" class="result-text">---</div>
+                    <div id="confidence" class="confidence-text"></div>
+                </div>
+
+                <div class="processing-steps">
+                    <h3>Quy trình xử lý (Visual Steps)</h3>
+                    <div id="stepsContainer" class="steps-grid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

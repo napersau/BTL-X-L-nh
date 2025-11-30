@@ -1,177 +1,227 @@
-# Nhận dạng chữ viết và hình dạng đơn giản bằng mạng neural (Chương 7)
+# 🎯 AI Vision Hub - Nhận Dạng Chữ Số & Hình Học 2D
 
-Dự án này cung cấp mã nguồn **kỹ**, dễ chạy bằng **TensorFlow/Keras** và **OpenCV**, gồm:
-1. **CNN nhận dạng chữ số viết tay (MNIST)**.
-2. **CNN phân loại hình học cơ bản** (tròn, chữ nhật, tam giác) trên ảnh đơn giản + **phát hiện hình** bằng OpenCV truyền thống.
+Ứng dụng web AI nhận dạng **chữ số viết tay (0-9)** và **8 hình học 2D** bằng Deep Learning CNN.
 
-> Bạn có thể chạy trên **Google Colab** hoặc máy cá nhân (CPU/GPU đều được).
+## ✨ Tính Năng
+- Vẽ trực tiếp hoặc upload ảnh
+- Top 3 dự đoán với xác suất
+- Trực quan hóa quy trình xử lý
+- Xử lý nhiều đối tượng cùng lúc
+
+## 🛠️ Tech Stack
+**Backend:** Flask, TensorFlow/Keras, NumPy, Pillow, SciPy  
+**Frontend:** HTML5 Canvas, JavaScript, CSS3  
+**ML:** CNN với Image Processing (Sobel, Histogram Equalization)
 
 ---
 
-## 1) Cài đặt môi trường
+## 📁 Cấu Trúc Thư Mục
 
+```
+BTL_XLA_V2/
+├── app.py                          # Flask application chính
+├── utils.py                        # Xử lý ảnh và preprocessing
+├── mnist_model.py                  # Training script cho MNIST
+├── geometric_shapes_model.py       # Training script cho hình học
+├── models/
+│   ├── mnist_final_model.h5        # Model MNIST đã train
+│   └── geometric_shapes_model_optimized.h5  # Model hình học
+├── static/
+│   ├── css/
+│   │   └── style.css              # Styling
+│   └── js/
+│       └── main.js                # Frontend logic
+├── templates/
+│   └── index.html                 # Giao diện chính
+└── README.md                      # File này
+```
+
+---
+
+## 🚀 Quick Start
+
+### 1. Cài Đặt
 ```bash
-python -m venv .venv
-source .venv/bin/activate         # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-> Nếu máy không có GPU, giữ `tensorflow==2.15.0`. Nếu có GPU phù hợp, thay bằng `tensorflow[and-cuda]==2.15.0` (xem tài liệu TensorFlow).
+### 2. Training (Tùy chọn - đã có models sẵn)
+
+**MNIST:**
+```bash
+python mnist_model.py  # Tự động tải dataset
+```
+
+**Shapes:** Chuẩn bị dataset theo cấu trúc:
+```
+DATA_XLA/
+├── train/[circle, kite, parallelogram, rectangle, rhombus, square, trapezoid, triangle]/
+├── val/[...]/
+└── test/[...]/
+```
+Sửa `DATA_DIR` trong `geometric_shapes_model.py`, sau đó:
+```bash
+python geometric_shapes_model.py
+```
+
+### 3. Chạy App
+```bash
+python app.py
+```
+Mở: **http://127.0.0.1:5000**
 
 ---
 
-## 2) Thư mục dự án
-
-```
-cnn_recognition_project/
-├─ README.md
-├─ requirements.txt
-├─ src/
-│  ├─ model_cnn.py               # Kiến trúc CNN chung cho MNIST & Shapes
-│  ├─ train_mnist.py             # Huấn luyện MNIST + lưu mô hình/metrics/CM
-│  ├─ eval_mnist.py              # Đánh giá lại hoặc chấm điểm bổ sung
-│  ├─ predict_digit.py           # Dự đoán chữ số từ ảnh bất kỳ
-│  ├─ data_shapes.py             # Sinh bộ dữ liệu hình học tổng hợp
-│  ├─ train_shapes.py            # Huấn luyện bộ phân loại hình học
-│  ├─ eval_shapes.py             # Đánh giá bộ phân loại hình học
-│  ├─ predict_shape.py           # Dự đoán nhãn hình học cho 1 ảnh
-│  ├─ detect_shapes_cv.py        # Phát hiện hình (circle/rectangle/triangle) bằng OpenCV
-│  ├─ app_gui.py                 # 🎨 Mini App GUI Desktop (Tkinter) - Tích hợp tất cả
-│  ├─ tflite_export.py           # Xuất mô hình Keras -> TFLite
-│  └─ utils/
-│     ├─ seed.py                 # Thiết lập hạt giống tái lập
-│     └─ plots.py                # Vẽ confusion matrix
-├─ artifacts/                    # Mô hình & biểu đồ, sinh sau khi train
-├─ data/                         # Dữ liệu (shapes) sinh ra tại đây
-└─ outputs/                      # Ảnh kết quả phát hiện / dự đoán
-```
+## 📖 Sử Dụng
+1. Chọn tab (MNIST hoặc Shapes)
+2. Vẽ trên canvas hoặc upload ảnh
+3. Click "NHẬN DIỆN NGAY"
+4. Xem kết quả + Top 3 dự đoán + quy trình xử lý
 
 ---
 
-## 3) Huấn luyện MNIST (CNN)
+## 🧠 Chi Tiết Kỹ Thuật
 
-```bash
-python src/train_mnist.py --epochs 10 --batch-size 128 --augment
+### Pipeline Xử Lý MNIST
+
+```python
+1. Input Raw         → Ảnh gốc từ canvas/upload
+2. Segmentation      → Tách từng chữ số riêng biệt
+3. Resize & Padding  → 20x20 → pad vào 28x28
+4. Centering         → Căn giữa theo center of mass
+5. Normalize         → [0, 1] (nền đen=0, chữ trắng=1)
+6. Predict           → CNN model (28x28x1)
 ```
 
-- Mô hình tốt nhất được lưu ở: `artifacts/mnist_best.keras`
-- Confusion matrix: `artifacts/mnist_confusion_matrix.png`
-- Báo cáo chi tiết (JSON): `artifacts/mnist_metrics.json`
+### Pipeline Xử Lý Hình Học
 
-Đánh giá lại (hoặc chỉ muốn in báo cáo):
-```bash
-python src/eval_mnist.py
+```python
+1. Input Raw         → Ảnh gốc
+2. Crop Border       → Loại bỏ viền thừa
+3. Thicken Lines     → Binary dilation (2 iterations)
+4. Invert Colors     → Nền trắng (255), nét đen (0)
+5. Resize            → 64x64 với aspect ratio
+6. Sobel Enhancement → Edge detection + enhance (α=0.3)
+7. Normalize         → [0, 1]
+8. Predict           → CNN model (64x64x1)
 ```
 
-Dự đoán chữ số cho ảnh tuỳ ý:
-```bash
-python src/predict_digit.py --image path/to/digit.png
+### Model Architecture
+
+**MNIST Model:**
+```
+Conv2D(32) → MaxPool → Dropout(0.2)
+Conv2D(64) → MaxPool → Dropout(0.3)
+Conv2D(128) → MaxPool → Dropout(0.4)
+Flatten → Dense(256) → Dropout(0.5)
+Dense(10, softmax)
 ```
 
-> Ảnh đầu vào có thể là chữ đen nền trắng hoặc ngược lại; script tự xử lý.
-> Kết quả in ra xác suất cho 10 lớp (0..9).
-
----
-
-## 4) Dữ liệu & Huấn luyện phân loại hình học
-
-Sinh dữ liệu tổng hợp (mặc định 2,000 ảnh mỗi lớp, kích thước 64x64):
-
-```bash
-python src/data_shapes.py --out data/shapes --count 2000 --img-size 64 --classes circle rectangle triangle
+**Shapes Model:**
 ```
-
-Huấn luyện bộ phân loại hình học:
-
-```bash
-python src/train_shapes.py --dataset data/shapes/dataset.npz --epochs 12 --batch-size 128 --augment
-```
-
-- Mô hình tốt nhất: `artifacts/shapes_best.keras`
-- Confusion matrix: `artifacts/shapes_confusion_matrix.png`
-- Báo cáo chi tiết (JSON): `artifacts/shapes_metrics.json`
-
-Đánh giá lại:
-```bash
-python src/eval_shapes.py --dataset data/shapes/dataset.npz
-```
-
-Dự đoán nhãn cho 1 ảnh chứa **một** hình cơ bản (64x64, nền đơn giản):
-```bash
-python src/predict_shape.py --image path/to/shape.png
+Conv2D(32) → BatchNorm → MaxPool → Dropout(0.2)
+Conv2D(64) → BatchNorm → MaxPool → Dropout(0.3)
+Conv2D(128) → BatchNorm → MaxPool → Dropout(0.4)
+Flatten → Dense(256) → BatchNorm → Dropout(0.5)
+Dense(8, softmax)
 ```
 
 ---
 
-## 5) Phát hiện hình học trong ảnh (OpenCV)
+## 🎯 Độ Chính Xác
 
-Phát hiện **tròn / chữ nhật / tam giác** bằng kỹ thuật cổ điển (cạnh, đường tròn Hough, xấp xỉ đa giác):
-
-```bash
-python src/detect_shapes_cv.py --image path/to/scene.png --out outputs/detected.png
-```
-
-- Ảnh đầu ra vẽ bounding box & nhãn.
-- Phù hợp các ảnh nền đơn giản, tương phản tương đối tốt.
-
-> **Gợi ý mở rộng** (ngoài phạm vi mặc định): tạo **detector CNN** bằng cách:
-> (1) sinh ảnh chứa nhiều hình + nhãn hộp, (2) huấn luyện YOLO/SSD nhỏ hoặc làm sliding-window + NMS. Tôi đã thiết kế kiến trúc phân loại đủ nhỏ để tái dùng cho sliding-window nếu bạn muốn thử.
+| Model | Training Accuracy | Validation Accuracy |
+|-------|------------------|-------------------|
+| MNIST Digits | ~99% | ~98% |
+| Geometric Shapes | ~95% | ~92% |
 
 ---
 
-## 6) Mini App GUI Desktop (Tkinter) 🎨
+## 📊 Hyperparameters & Training Config
 
-**Ứng dụng giao diện desktop** tích hợp tất cả tính năng nhận diện vào 1 cửa sổ popup dễ dùng!
-
-### Chạy app:
-```bash
-python src/app_gui.py
+### MNIST Model
+```python
+Optimizer: Adam (lr=0.001)
+Batch Size: 128
+Epochs: 30 (với early stopping)
+Loss: Sparse Categorical Crossentropy
+Data Augmentation:
+  - Rotation: ±15°
+  - Width/Height Shift: ±10%
+  - Zoom: ±10%
 ```
 
-### Tính năng:
-- ✅ **Nhận diện chữ số (MNIST)**: Upload ảnh chữ số viết tay, nhận kết quả 0-9
-- ✅ **Nhận diện hình dạng (Shape)**: Phân loại circle, rectangle, triangle
-- ✅ **Phát hiện hình (OpenCV)**: Tự động detect và vẽ bounding box trên ảnh
-- ✅ **Tự động kiểm tra model**: Nếu chưa train, app tự chuyển sang chế độ OpenCV (không cần model)
-- ✅ **Giao diện thân thiện**: Popup đẹp, tiếng Việt, dễ sử dụng
-
-### Module được sử dụng:
-App **tái sử dụng 100%** các module có sẵn:
-- `predict_digit.py` - Logic nhận diện chữ số
-- `predict_shape.py` - Logic nhận diện hình dạng
-- `detect_shapes_cv.py` - Logic phát hiện hình OpenCV
-
-### Lưu ý:
-- Nếu chưa train model, chọn chế độ **"Phát hiện hình (OpenCV)"** để test ngay
-- Để dùng đầy đủ 3 chế độ, hãy train model trước (xem mục 3 và 4)
-
----
-
-## 7) Xuất mô hình sang TFLite (tuỳ chọn)
-
-```bash
-python src/tflite_export.py --model artifacts/mnist_best.keras --out artifacts/mnist_best.tflite
-python src/tflite_export.py --model artifacts/shapes_best.keras --out artifacts/shapes_best.tflite
+### Geometric Shapes Model
+```python
+Optimizer: Adam (lr=0.002)
+Batch Size: 64
+Epochs: 30 (với early stopping)
+Loss: Sparse Categorical Crossentropy
+Data Augmentation:
+  - Horizontal Flip
+  - Rotation: 90°, 180°
+Early Stopping: patience=8, monitor='val_loss'
+ReduceLROnPlateau: patience=4, factor=0.5
 ```
 
 ---
 
-## 8) Tiêu chí nghiệm thu & kỳ vọng
+## 🔧 API Endpoints
 
-| Hạng mục | Mục tiêu |
-|---|---|
-| **MNIST** | Độ chính xác ≥ 98% trên test với 8–12 epochs (Colab GPU/CPU nhanh). |
-| **Shapes (64x64)** | Độ chính xác ≥ 95% (tròn/chữ nhật/tam giác) với 10–15 epochs. |
-| **Xử lý ảnh** | Chuẩn hoá, augmentation, callbacks (EarlyStopping, ReduceLROnPlateau, ModelCheckpoint). |
-| **Báo cáo** | Confusion matrix + classification report JSON, mã sạch có docstring. |
+### POST `/predict_digit`
+Nhận dạng chữ số từ canvas (có segment)
+
+**Request:**
+```json
+{
+  "image": "data:image/png;base64,..."
+}
+```
+
+**Response:**
+```json
+{
+  "result": "9",
+  "details": "9 (99.9%)",
+  "top_predictions": [[
+    {"label": 9, "confidence": 0.999},
+    {"label": 4, "confidence": 0.0005},
+    {"label": 7, "confidence": 0.0003}
+  ]],
+  "steps": [["1. INPUT RAW", "data:image/..."], ...]
+}
+```
+
+### POST `/predict_digit_upload`
+Nhận dạng chữ số từ ảnh upload (auto-crop viền)
+
+### POST `/predict_shape`
+Nhận dạng hình học từ canvas
+
+### POST `/predict_shape_upload`
+Nhận dạng hình học từ ảnh upload
 
 ---
 
-## 9) Khắc phục lỗi thường gặp
+## 🐛 Troubleshooting
 
-- **TensorFlow không nhận GPU**: đảm bảo đúng phiên bản CUDA/cuDNN theo yêu cầu TensorFlow. Chạy CPU vẫn OK cho project này.
-- **OpenCV không đọc ảnh Unicode path**: dùng đường dẫn ASCII hoặc tiền xử lý với `os.fsencode/os.fsdecode`.
-- **Ảnh dự đoán MNIST bị ngược nền**: script tự phát hiện và đảo màu nếu cần; vẫn nên dùng nền trắng chữ đen để ổn định.
-- **Sai kích thước ảnh cho shape**: cần 64x64, ảnh xám. Script sẽ resize & chuyển xám nhưng ảnh nền phức tạp có thể làm giảm độ chính xác.
+| Vấn đề | Giải pháp |
+|--------|-----------|
+| Model load lỗi | `pip install tensorflow==2.13.0` |
+| Training chậm | Giảm batch size/epochs, dùng GPU |
+| Nhận dạng sai | Retrain với data đa dạng hơn |
 
-Chúc bạn học tốt và triển khai suôn sẻ! ✨
+---
+
+## 👥 Team
+
+**Thành viên:**
+- [Tên 1] - [MSSV] - [Phần việc]
+- [Tên 2] - [MSSV] - [Phần việc]
+- [Tên 3] - [MSSV] - [Phần việc]
+
+**Môn:** Xử Lý Ảnh | **Năm:** 2024-2025
+
+---
+
+**License:** Educational Purpose | **Contact:** [email@example.com]
