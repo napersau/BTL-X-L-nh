@@ -42,7 +42,7 @@ BTL-XLA/
 │
 ├── models/
 │   ├── mnist_final_model.h5                   # ⚙️ MNIST Model (99% accuracy)
-│   └── geometric_shapes_model_optimized.h5    # ⚙️ Shapes Model (95% accuracy)
+│   └── geometric_shapes_model_optimized.h5    # ⚙️ Shapes Model (99% accuracy)
 │
 ├── static/
 │   ├── css/
@@ -152,8 +152,8 @@ Dense(8, softmax)
 
 | Model | Training Accuracy | Validation Accuracy |
 |-------|------------------|-------------------|
-| MNIST Digits | ~99% | ~98% |
-| Geometric Shapes | ~95% | ~92% |
+| MNIST Digits | ~99% | ~99% |
+| Geometric Shapes | ~99% | ~99% |
 
 ---
 
