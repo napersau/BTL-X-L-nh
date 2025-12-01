@@ -2,6 +2,16 @@
 
 Ứng dụng web AI nhận dạng **chữ số viết tay (0-9)** và **8 hình học 2D** bằng Deep Learning CNN.
 
+## 👥 Thành Viên Nhóm
+
+| Họ tên | Mã sinh viên | % Đóng góp |
+|--------|--------------|------------|
+| Lưu Minh Hiến | B22DCCN290 | 34% |
+| Nguyễn Đức Khôi | B22DCCN470 | 33% |
+| Nguyễn Đức Đạt | B22DCCN194 | 33% |
+
+---
+
 ## ✨ Tính Năng
 - Vẽ trực tiếp hoặc upload ảnh
 - Top 3 dự đoán với xác suất
