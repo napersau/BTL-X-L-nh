@@ -18,22 +18,32 @@
 ## 📁 Cấu Trúc Thư Mục
 
 ```
-BTL_XLA_V2/
-├── app.py                          # Flask application chính
-├── utils.py                        # Xử lý ảnh và preprocessing
-├── mnist_model.py                  # Training script cho MNIST
-├── geometric_shapes_model.py       # Training script cho hình học
+BTL-XLA/
+├── 📄 app.py                                    # Flask web server - 4 API endpoints
+├── 🛠️ utils.py                                  # Image processing & preprocessing pipelines
+├── 🤖 mnist_model.py                            # MNIST CNN training script (30 epochs)
+├── 🤖 geometric_shapes_model.py                 # Shapes CNN training script (30 epochs)
+│
+├── 📊 BTL XLA Nhóm 18.pdf                       # Báo cáo chi tiết dự án
+├── 📊 Xử lý ảnh.pptx                            # Slide thuyết trình đầy đủ
+├── 📈 mnist_training_history.png                # Biểu đồ training MNIST
+├── 📈 training_history.png                      # Biểu đồ training Shapes
+├── 🖼️ mnist_predictions.png                     # Demo kết quả nhận dạng
+│
 ├── models/
-│   ├── mnist_final_model.h5        # Model MNIST đã train
-│   └── geometric_shapes_model_optimized.h5  # Model hình học
+│   ├── mnist_final_model.h5                   # ⚙️ MNIST Model (99% accuracy)
+│   └── geometric_shapes_model_optimized.h5    # ⚙️ Shapes Model (95% accuracy)
+│
 ├── static/
 │   ├── css/
-│   │   └── style.css              # Styling
+│   │   └── style.css                          # 🎨 UI styling + animations
 │   └── js/
-│       └── main.js                # Frontend logic
+│       └── main.js                            # ⚡ Canvas, upload, API calls
+│
 ├── templates/
-│   └── index.html                 # Giao diện chính
-└── README.md                      # File này
+│   └── index.html                             # 🌐 Single-page application
+│
+└── README.md                                    # 📖 Tài liệu này
 ```
 
 ---
@@ -213,15 +223,26 @@ Nhận dạng hình học từ ảnh upload
 
 ---
 
-## 👥 Team
+## 🎓 Kiến Thức Liên Quan
 
-**Thành viên:**
-- [Tên 1] - [MSSV] - [Phần việc]
-- [Tên 2] - [MSSV] - [Phần việc]
-- [Tên 3] - [MSSV] - [Phần việc]
+### **Image Processing:**
+- Sobel edge detection
+- Binary dilation (morphological operations)
+- Connected components labeling
+- Center of mass calculation
 
-**Môn:** Xử Lý Ảnh | **Năm:** 2024-2025
+### **Deep Learning:**
+- Convolutional layers (feature extraction)
+- Batch normalization (training stability)
+- Dropout (overfitting prevention)
+- Data augmentation (generalization)
+
+### **Web Development:**
+- Flask REST API
+- HTML5 Canvas API
+- AJAX với Fetch API
+- Base64 image encoding
 
 ---
 
-**License:** Educational Purpose | **Contact:** [email@example.com]
+
